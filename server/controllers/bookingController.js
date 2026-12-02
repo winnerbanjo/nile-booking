@@ -48,6 +48,17 @@ const findIdempotentBooking = async (providerId, idempotencyKey, { requireClaims
   return claims > 0 ? existing : null;
 };
 
+const waitForIdempotentBooking = async (providerId, idempotencyKey) => {
+  // The competing request may have inserted its booking but not finished the
+  // slot claim yet. Give that short critical section time to complete.
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    const existing = await findIdempotentBooking(providerId, idempotencyKey, { requireClaims: true });
+    if (existing) return existing;
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  return null;
+};
+
 const PUBLIC_TOKEN_PATTERN = /^[a-f0-9]{64}$/i;
 
 // The token belongs in the URL only, not in provider/customer booking objects.
@@ -237,7 +248,9 @@ export const createBooking = async (req, res) => {
     const providerId = context.provider._id;
 
     if (idempotencyKey) {
-      const existing = await findIdempotentBooking(providerId, idempotencyKey);
+      // A booking row is written just before its slot claim. During that short
+      // window, don't report success until the booking actually owns the slot.
+      const existing = await findIdempotentBooking(providerId, idempotencyKey, { requireClaims: true });
       if (existing) {
         return res.status(200).json({
           booking: withoutPublicToken(existing),
@@ -340,7 +353,7 @@ export const createBooking = async (req, res) => {
       });
     } catch (error) {
       if (error?.code === 11000 && idempotencyKey) {
-        const existing = await findIdempotentBooking(providerId, idempotencyKey, { requireClaims: true });
+        const existing = await waitForIdempotentBooking(providerId, idempotencyKey);
         if (existing) {
           return res.status(200).json({
             booking: withoutPublicToken(existing),
@@ -350,7 +363,7 @@ export const createBooking = async (req, res) => {
         }
         return res.status(409).json({
           message: 'A booking with this key is still being processed. Please retry.',
-          code: 'SLOT_UNAVAILABLE',
+          code: 'BOOKING_IN_PROGRESS',
         });
       }
       throw error;

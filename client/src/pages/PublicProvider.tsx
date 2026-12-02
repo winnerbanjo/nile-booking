@@ -95,6 +95,7 @@ export const PublicProvider: React.FC<PublicProviderProps> = ({ slug: propSlug }
   const [activePolicyModal, setActivePolicyModal] = useState<'terms' | 'return' | 'privacy' | null>(null);
   const [checkoutPaymentType, setCheckoutPaymentType] = useState<'bank_transfer' | 'pay_later'>('bank_transfer');
   const [submitting, setSubmitting] = useState(false);
+  const [bookingSubmitError, setBookingSubmitError] = useState<string | null>(null);
   const [submitProgress, setSubmitProgress] = useState(0);
   const [bookingSuccess, setBookingSuccess] = useState<{
     reference: string;
@@ -345,6 +346,7 @@ export const PublicProvider: React.FC<PublicProviderProps> = ({ slug: propSlug }
       return;
     }
     if (selectedService && selectedDate && selectedSlot) {
+      setBookingSubmitError(null);
       setShowCheckout(true);
       setShowDatePicker(false);
       if (!transferEnabled && cashEnabled) setCheckoutPaymentType('pay_later');
@@ -363,6 +365,7 @@ export const PublicProvider: React.FC<PublicProviderProps> = ({ slug: propSlug }
       return;
     }
     if (submitting) return;
+    setBookingSubmitError(null);
     setSubmitting(true);
     setSubmitProgress(20);
 
@@ -413,7 +416,6 @@ export const PublicProvider: React.FC<PublicProviderProps> = ({ slug: propSlug }
       setSubmitProgress(0);
 
       const isSlotConflict =
-        error?.status === 409 ||
         error?.code === 'SLOT_UNAVAILABLE' ||
         error?.code === 'SLOT_NOT_AVAILABLE' ||
         error?.code === 'INVALID_START';
@@ -427,6 +429,13 @@ export const PublicProvider: React.FC<PublicProviderProps> = ({ slug: propSlug }
         setShowDatePicker(true);
         setIdempotencyKey(createIdempotencyKey());
         await refreshAvailability(selectedDate);
+        return;
+      }
+
+      if (error?.code === 'BOOKING_IN_PROGRESS') {
+        // Keep the checkout and its idempotency key so retrying resolves the
+        // original booking instead of creating a second one.
+        setBookingSubmitError('Your booking is still processing. Please try submitting again in a moment.');
         return;
       }
 
@@ -1143,6 +1152,12 @@ export const PublicProvider: React.FC<PublicProviderProps> = ({ slug: propSlug }
             {noPaymentMethod && (
               <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11px] text-red-700 leading-relaxed">
                 This business has not enabled a payment method yet. Please contact the business to book.
+              </div>
+            )}
+
+            {bookingSubmitError && (
+              <div role="status" className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-800 leading-relaxed">
+                {bookingSubmitError}
               </div>
             )}
 
