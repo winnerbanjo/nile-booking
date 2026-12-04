@@ -178,7 +178,7 @@ describe('Domain expiry reminders', () => {
   });
 
   it('exposes the daily job through a cron-secret protected GET route', async () => {
-    const now = new Date('2026-11-24T08:00:00.000Z');
+    const now = new Date();
     const merchant = await createMerchant();
     await createDomain(merchant, {
       domain: 'route-check.store',
