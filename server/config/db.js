@@ -24,8 +24,16 @@ export const connectDB = async () => {
 
   const effectiveUri = uri || localUri;
 
-  if (cached.conn) {
+  // Vercel may reuse a warm function after MongoDB has dropped an idle
+  // connection. A cached Mongoose object alone does not mean its socket is
+  // still usable, so only return it while the connection is actually open.
+  if (cached.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
+  }
+
+  if (mongoose.connection.readyState !== 2) {
+    cached.conn = null;
+    cached.promise = null;
   }
 
   if (!cached.promise) {
