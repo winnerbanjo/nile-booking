@@ -524,6 +524,8 @@ describe('idempotency', () => {
   it('returns the original booking for a repeated Idempotency-Key', async () => {
     const { user, service } = await createProvider();
     await createSchedule(user._id);
+    // Reproduce the legacy production-only unique index that broke inserts.
+    await Booking.collection.createIndex({ bookingRef: 1 }, { unique: true, name: 'bookingRef_1' });
     const body = bookingBody(service._id, startAt(3, '09:00'));
 
     const first = await postBooking(body, 'submit-123');
@@ -533,6 +535,8 @@ describe('idempotency', () => {
     expect(second.status).toBe(200);
     expect(second.body.idempotent).toBe(true);
     expect(second.body.booking._id).toBe(first.body.booking._id);
+    const persisted = await Booking.findById(first.body.booking._id).select('+bookingRef');
+    expect(persisted.bookingRef).toBe(persisted.bookingNumber);
     expect(await Booking.countDocuments({})).toBe(1);
     expect(await SlotClaim.countDocuments({})).toBe(60);
   });

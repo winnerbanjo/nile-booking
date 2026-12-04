@@ -39,6 +39,12 @@ const bookingSchema = new mongoose.Schema(
       unique: true,
       required: true,
     },
+    // Retained for compatibility with a legacy unique MongoDB index that may
+    // still exist in deployed databases. New records always receive a value.
+    bookingRef: {
+      type: String,
+      select: false,
+    },
     // Unguessable customer access token. Never expose it through provider list
     // queries; it is returned only from create and used in customer links.
     publicToken: {
@@ -189,6 +195,9 @@ const bookingSchema = new mongoose.Schema(
 bookingSchema.pre('validate', function () {
   if (!this.bookingNumber) {
     this.bookingNumber = `NB-${randomUUID()}`;
+  }
+  if (!this.bookingRef) {
+    this.bookingRef = this.bookingNumber;
   }
   // Only mint on create. Existing documents often load without select:false
   // fields; regenerating here would silently invalidate every shared portal

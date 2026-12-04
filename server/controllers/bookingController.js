@@ -37,6 +37,13 @@ const getIdempotencyKey = (req) => {
   return key;
 };
 
+const isIdempotencyDuplicate = (error) =>
+  error?.code === 11000 && Boolean(
+    error.keyPattern?.idempotencyKey ||
+    error.keyValue?.idempotencyKey ||
+    /provider_1_idempotencyKey_1/.test(error.message || '')
+  );
+
 const findIdempotentBooking = async (providerId, idempotencyKey, { requireClaims = false } = {}) => {
   if (!idempotencyKey) return null;
   const existing = await Booking.findOne({ provider: providerId, idempotencyKey }).select('+publicToken').lean();
@@ -65,6 +72,7 @@ const PUBLIC_TOKEN_PATTERN = /^[a-f0-9]{64}$/i;
 const withoutPublicToken = (booking) => {
   const plain = booking?.toObject ? booking.toObject() : { ...booking };
   delete plain.publicToken;
+  delete plain.bookingRef;
   return plain;
 };
 
@@ -352,7 +360,7 @@ export const createBooking = async (req, res) => {
         notes,
       });
     } catch (error) {
-      if (error?.code === 11000 && idempotencyKey) {
+      if (isIdempotencyDuplicate(error) && idempotencyKey) {
         const existing = await waitForIdempotentBooking(providerId, idempotencyKey);
         if (existing) {
           return res.status(200).json({
