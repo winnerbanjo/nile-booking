@@ -29,6 +29,11 @@ describe('Fail-closed security configuration', () => {
     expect(() => validateRequiredSecrets()).toThrow(/ADMIN_MASTER_KEY must be at least/i);
   });
 
+  it('accepts a 12-character admin key', () => {
+    process.env.ADMIN_MASTER_KEY = '123456789012';
+    expect(() => validateRequiredSecrets()).not.toThrow();
+  });
+
   it('accepts the configured test secrets', () => {
     expect(() => validateRequiredSecrets()).not.toThrow();
   });

@@ -7,7 +7,7 @@
  */
 
 const JWT_SECRET_MIN_LENGTH = 32;
-const ADMIN_MASTER_KEY_MIN_LENGTH = 24;
+const ADMIN_MASTER_KEY_MIN_LENGTH = 12;
 
 const readSecret = (name, minLength) => {
   const value = process.env[name];

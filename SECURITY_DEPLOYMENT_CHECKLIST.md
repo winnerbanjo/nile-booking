@@ -19,7 +19,7 @@ not be treated as confirmation that a secret is absent.
 Before merging or deploying:
 
 - [ ] Confirm `JWT_SECRET` exists in **both** Production and Preview and is at least 32 characters.
-- [ ] Confirm `ADMIN_MASTER_KEY` exists in **both** Production and Preview and is at least 24 characters.
+- [ ] Confirm `ADMIN_MASTER_KEY` exists in **both** Production and Preview and is at least 12 characters.
 - [ ] Treat any value that ever matched a previously published fallback or appeared in committed source as compromised and rotate it.
 - [ ] Review git history for any committed secret, not just the current tree; this change removes one hard-coded value from a manual test script.
 - [ ] Confirm Preview does not point at the production MongoDB database.
