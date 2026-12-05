@@ -41,9 +41,18 @@ const parseOrigins = (value) =>
     .filter(Boolean);
 
 const configuredOrigins = parseOrigins(process.env.CORS_ORIGINS);
+// Vela is a separate booking storefront backed by this API. Keep its origins
+// explicitly allowlisted while preserving the existing configured Nile origins.
+const velaOrigins = [
+  'https://myvela.ng',
+  'https://www.myvela.ng',
+  'https://vela.ng',
+  'https://www.vela.ng',
+];
 const localOrigins = ['http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1:5173', 'http://127.0.0.1:3000'];
 const allowedOrigins = new Set([
   ...configuredOrigins,
+  ...velaOrigins,
   ...(isProduction ? [] : localOrigins),
 ]);
 
