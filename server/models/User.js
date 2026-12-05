@@ -57,7 +57,7 @@ const userSchema = new mongoose.Schema(
     },
     industry: {
       type: String,
-      enum: ['barber', 'fitness', 'beauty', 'professional', 'other'],
+      enum: ['barber', 'fitness', 'beauty', 'photography', 'professional', 'other'],
       default: 'other',
     },
     isVerified: {

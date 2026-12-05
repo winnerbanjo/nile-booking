@@ -209,6 +209,7 @@ export const verifyOtp = async (req, res) => {
         role: mockUser.role,
         slug: mockUser.slug,
         businessName: mockUser.businessName,
+        industry: mockUser.industry,
         isVerified: true,
         token: generateToken(mockUser._id),
       });
@@ -247,6 +248,7 @@ export const verifyOtp = async (req, res) => {
       role: user.role,
       slug: user.slug,
       businessName: user.businessName,
+      industry: user.industry,
       isVerified: true,
       onboarding: user.onboarding,
       token: generateToken(user._id),
@@ -332,6 +334,7 @@ export const login = async (req, res) => {
           role: mockUser.role,
           slug: mockUser.slug,
           businessName: mockUser.businessName,
+          industry: mockUser.industry,
           token: generateToken(mockUser._id),
         });
       }
@@ -362,6 +365,7 @@ export const login = async (req, res) => {
       role: user.role,
       slug: user.slug,
       businessName: user.businessName,
+      industry: user.industry,
       token: generateToken(user._id),
     });
   } catch (error) {
