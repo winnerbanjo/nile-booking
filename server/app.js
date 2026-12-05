@@ -42,6 +42,7 @@ const parseOrigins = (value) =>
 
 const configuredOrigins = parseOrigins(process.env.CORS_ORIGINS);
 const velaOrigins = ['https://myvela.ng', 'https://www.myvela.ng'];
+const velaSubdomainOrigin = /^https:\/\/[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myvela\.ng$/i;
 const localOrigins = ['http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1:5173', 'http://127.0.0.1:3000'];
 const allowedOrigins = new Set([
   ...configuredOrigins,
@@ -96,7 +97,7 @@ const corsOptions = {
     if (!origin) return callback(null, true);
 
     const normalized = origin.replace(/\/$/, '');
-    if (allowedOrigins.has(normalized)) {
+    if (allowedOrigins.has(normalized) || velaSubdomainOrigin.test(normalized)) {
       return callback(null, true);
     }
 
